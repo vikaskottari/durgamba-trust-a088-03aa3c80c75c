@@ -18,6 +18,17 @@
   // An amount that falls between two whole-rupee ranges belongs to the lower one.
   const rangeOf = a => { let r = 0; RANGES.forEach((x, i) => { if (a >= x[1]) r = i; }); return r; };
 
+  // Years whose records are incomplete. Pages showing them carry the note, and
+  // the next year is not compared with them.
+  const PARTIAL = {
+    2024: '2024 is a partial record. Only some donations of ₹1,000 and above were entered. All donations are entered from 2025.'
+  };
+  function partialNote(page, y) {
+    const el = document.querySelector(`[data-partial="${page}"]`);
+    el.textContent = years.filter(x => PARTIAL[x] && (y === 'all' || +y === x)).map(x => PARTIAL[x]).join(' ');
+    el.hidden = !el.textContent;
+  }
+
   let all = [], years = [], returning = [], byName = new Map();
   const state = { ov: 'all', top: 'all', dShown: STEP, rShown: STEP };
 
@@ -77,6 +88,7 @@
 
   /* overview */
   function overview() {
+    partialNote('overview', state.ov);
     const list = inYear(state.ov), total = sum(list);
     const max = list.reduce((m, d) => !m || d.amount > m.amount ? d : m, null);
     const books = new Set(list.map(d => d.year + '/' + bookOf(d))).size;
@@ -101,6 +113,7 @@
   /* donors */
   function donors(keep) {
     if (!keep) state.dShown = STEP;
+    partialNote('donors', $('d-year').value);
     const amt = $('d-amt').value, [col, dir] = $('d-sort').value.split('-'), s = dir === 'asc' ? 1 : -1;
     const okAmt = a => amt === 'all' || (amt === 'lt500' ? a < 500 : amt === '500-1000' ? a >= 500 && a <= 1000 : amt === '1001-5000' ? a > 1000 && a <= 5000 : a > 5000);
     const hit = matcher($('d-q').value);
@@ -113,6 +126,7 @@
 
   /* years */
   function yearsPage() {
+    partialNote('years', 'all');
     const Y = years.map(y => {
       const list = inYear(y), a = list.map(d => d.amount).sort((p, q) => p - q), t = sum(list), at = p => a[Math.min(a.length - 1, Math.floor(a.length * p))];
       const mid = a.length % 2 ? a[(a.length - 1) / 2] : (a[a.length / 2 - 1] + a[a.length / 2]) / 2;
@@ -125,14 +139,17 @@
       line('Total collected', 't', rs) + line('Donations', 'n', num) + line('Receipt books', 'books', num) + line('Average donation', 'avg', rs) +
       line('Smallest', 'min', rs) + line('A quarter gave this or less', 'p25', rs) + line('Middle donation', 'mid', rs) + line('A quarter gave this or more', 'p75', rs) + line('One in ten gave this or more', 'p90', rs) + line('Largest', 'max', rs) + '</tbody>';
     const sg = (v, f) => (v < 0 ? '−' : '+') + f(Math.abs(v));
-    const ch = (label, k, f) => `<tr><th scope="row">${label}</th>${Y.slice(1).map((r, i) => { const p = Y[i][k], v = r[k] - p; return `<td>${sg(v / p * 100, x => x.toFixed(1) + '%')}<small>${sg(v, f)}</small></td>`; }).join('')}</tr>`;
-    $('y-change').innerHTML = `<thead><tr><th scope="col"><span hidden>Figure</span></th>${Y.slice(1).map((r, i) => `<th scope="col">${Y[i].y} to ${r.y}</th>`).join('')}</tr></thead><tbody>` + ch('Total collected', 't', rs) + ch('Donations', 'n', num) + ch('Average donation', 'avg', rs) + '</tbody>';
+    const pairs = Y.slice(1).map((r, i) => [Y[i], r]).filter(([p, r]) => !PARTIAL[p.y] && !PARTIAL[r.y]);
+    $('y-change-block').hidden = !pairs.length;
+    const ch = (label, k, f) => `<tr><th scope="row">${label}</th>${pairs.map(([q, r]) => { const p = q[k], v = r[k] - p; return `<td>${sg(v / p * 100, x => x.toFixed(1) + '%')}<small>${sg(v, f)}</small></td>`; }).join('')}</tr>`;
+    $('y-change').innerHTML = `<thead><tr><th scope="col"><span hidden>Figure</span></th>${pairs.map(([p, r]) => `<th scope="col">${p.y} to ${r.y}</th>`).join('')}</tr></thead><tbody>` + ch('Total collected', 't', rs) + ch('Donations', 'n', num) + ch('Average donation', 'avg', rs) + '</tbody>';
     const rr = Y.map(r => rangeRows(r.list)), m = Math.max(...rr.flat().map(r => r[1]));
     $('y-ranges').innerHTML = Y.map((r, i) => `<div><h3>${r.y}</h3><div class="bars">${bars(rr[i], m)}</div></div>`).join('');
   }
 
   /* top */
   function top() {
+    partialNote('top', state.top);
     const list = [...inYear(state.top)].sort((a, b) => b.amount - a.amount || a.id - b.id);
     const big = list.filter(d => d.amount >= 5000), rest = list.slice(big.length, 20);
     const part = (h, ds, from) => ds.length ? `<h2 class="grp">${h}</h2><ol class="rows">${ds.map((d, i) => row(d, from + i)).join('')}</ol>` : '';
@@ -142,6 +159,7 @@
   /* returning */
   function returningPage(keep) {
     if (!keep) state.rShown = STEP;
+    partialNote('returning', 'all');
     const t = returning.reduce((s, r) => s + r.total, 0), g = sum(all);
     $('r-facts').innerHTML = facts([
       ['Returning donors', num(returning.length)],

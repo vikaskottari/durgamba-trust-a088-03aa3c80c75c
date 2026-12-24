@@ -38,6 +38,7 @@ svg .fill{fill:currentColor}
 h1{font-size:2.25rem;font-weight:750;line-height:1.15;letter-spacing:-.01em}
 h2{font-size:1.4rem;font-weight:700;line-height:1.25}
 .note{color:var(--soft);max-width:62ch}
+.partial{margin-top:16px;padding-left:12px;border-left:4px solid var(--turmeric);color:var(--ink)}
 .status{padding-block:48px}
 
 /* top bar */
