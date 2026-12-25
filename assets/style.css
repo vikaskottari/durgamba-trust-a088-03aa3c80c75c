@@ -128,7 +128,9 @@ body.home .brand{visibility:hidden}
 .page.wrap>h1{margin-bottom:12px}
 .tools{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}
 .tools label{font-weight:550;font-size:.9375rem;display:grid;gap:4px}
-.tools .grow{flex:1 1 240px}
+.q{flex:1 1 240px}
+.filters{display:flex;gap:12px}
+.cancel{display:none}
 .tools input,.tools select{height:48px;border:1px solid var(--soft);border-radius:6px;background:var(--panel);padding:0 12px;font-size:1.0625rem;font-weight:400;width:100%}
 .rows{list-style:none;padding:0;border-top:1px solid var(--line);margin-top:10px}
 .rows li{border-bottom:1px solid var(--line)}
@@ -190,8 +192,27 @@ dialog h3{font-size:1.05rem;margin:18px 0 4px}
   .book.wide{display:block}
   .book.wide p{margin-bottom:4px}
   .book.wide .cells{grid-template-columns:repeat(25,1fr)}
-  .tools .grow{flex-basis:100%}
-  .tools label:not(.grow){flex:1 1 130px;min-width:0}
+  /* Search stays at the top; filters share one row, so results show above the keyboard */
+  .tools{display:contents}
+  .q{position:sticky;top:calc(60px + env(safe-area-inset-top));z-index:5;display:flex;gap:4px;align-items:center;background:var(--bg);margin-inline:-16px;padding:8px 16px}
+  .q label{flex:1;min-width:0}
+  .q label,.filters label{font-size:0;gap:0}
+  .filters{gap:8px;margin-bottom:8px}
+  .filters label{flex:1;min-width:0}
+  .filters .short{flex:0 0 auto}
+  .tools .filters select{height:44px;font-size:1rem;padding:0 26px 0 10px;text-overflow:ellipsis;-webkit-appearance:none;appearance:none;background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5L6 6l4.5-4.5' fill='none' stroke='%23967583' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") right 9px center/11px 8px no-repeat}
+  .searching .cancel{display:block;border:0;background:none;color:var(--accent);font-weight:600;min-height:48px;padding:0 0 0 10px}
+  .searching .bar{position:static;height:0;min-height:0;padding:0;overflow:visible}
+  .searching .bar .brand,.searching .bar .theme{display:none}
+  .searching .bar-in{min-height:0}
+  .searching .q{top:0;padding-top:calc(8px + env(safe-area-inset-top))}
+  .searching .page.wrap{padding-top:0;padding-bottom:50vh}
+  .searching .page>h1,.searching .page>.partial,.searching .page>.facts,.searching .page>h1+.note{display:none}
+  .typing .nav{display:none}
+  .searching .row{padding-block:8px}
+  .searching .row .n,.searching .row .k{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden}
+  .searching .row .n{-webkit-line-clamp:2}
+  .searching .row .m+.m{display:none}
   .page.wrap{padding-top:22px}
   .page.wrap>h1{font-size:1.9rem}
   .grid th,.grid td{padding-left:12px}
