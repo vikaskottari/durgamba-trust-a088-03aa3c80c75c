@@ -201,6 +201,35 @@
     addEventListener('scroll', () => { $('tip').hidden = true; }, { passive: true });
   }
 
+  /* Searching on a phone: tapping the box moves results to the top of the screen.
+     It ends with Cancel, or when an empty box is left, never while a result is being tapped. */
+  document.querySelectorAll('.q input').forEach(q => {
+    const body = document.body, cancel = q.closest('.q').querySelector('.cancel');
+    const small = () => matchMedia('(max-width:760px)').matches;
+    const toTop = () => { if (body.classList.contains('searching')) scrollTo(0, 0); };
+    q.addEventListener('focus', () => {
+      if (!small()) return;
+      const fresh = !body.classList.contains('searching');
+      body.classList.add('searching', 'typing');
+      if (fresh) { toTop(); setTimeout(toTop, 350); }
+    });
+    q.addEventListener('blur', () => {
+      body.classList.remove('typing');
+      setTimeout(() => { if (!q.value && document.activeElement !== q && !$('detail').open) body.classList.remove('searching'); }, 400);
+    });
+    q.addEventListener('input', toTop);
+    q.addEventListener('keydown', e => { if (e.key === 'Enter') q.blur(); });
+    // Scrolling the results puts the keyboard away.
+    q.closest('.page').querySelector('.rows').addEventListener('touchmove', () => { if (document.activeElement === q) q.blur(); }, { passive: true });
+    cancel.addEventListener('click', () => {
+      q.value = '';
+      q.dispatchEvent(new Event('input'));
+      q.blur();
+      body.classList.remove('searching', 'typing');
+      scrollTo(0, 0);
+    });
+  });
+
   /* moving between pages */
   function show() {
     const h = location.hash.slice(1);
@@ -209,6 +238,7 @@
     PAGES.forEach(x => { $('page-' + x).hidden = x !== p; });
     document.querySelectorAll('.nav a').forEach(a => a.getAttribute('href') === '#' + p ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
     document.body.classList.toggle('home', p === 'overview');
+    document.body.classList.remove('searching', 'typing');
     scrollTo(0, 0);
   }
 
